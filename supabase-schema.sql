@@ -116,3 +116,36 @@ grant select on public.profile to anon, authenticated;
 grant select, insert, update, delete on public.profile to authenticated;
 grant select on public.links to anon, authenticated;
 grant select, insert, update, delete on public.links to authenticated;
+
+-- ---------- Upload de imagens (Supabase Storage) ----------
+-- Bucket público product-images: visitante vê as imagens,
+-- só o usuário logado no painel ADM envia/altera/apaga.
+-- (Banco já criado? Rode migration-storage-imagens.sql, que é este trecho.)
+insert into storage.buckets (id, name, public)
+values ('product-images', 'product-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "product-images leitura publica" on storage.objects;
+create policy "product-images leitura publica"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'product-images');
+
+drop policy if exists "product-images envio adm" on storage.objects;
+create policy "product-images envio adm"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'product-images');
+
+drop policy if exists "product-images alteracao adm" on storage.objects;
+create policy "product-images alteracao adm"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'product-images')
+  with check (bucket_id = 'product-images');
+
+drop policy if exists "product-images exclusao adm" on storage.objects;
+create policy "product-images exclusao adm"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'product-images');

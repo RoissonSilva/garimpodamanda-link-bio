@@ -37,7 +37,11 @@
         <input id="perfil-nome" type="text" placeholder="Garimpo da Manda">
         <label for="perfil-bio">Bio</label>
         <textarea id="perfil-bio" placeholder="🛒 Achadinhos úteis pra casa e cozinha"></textarea>
-        <label for="perfil-foto">Foto/logo (URL da imagem)</label>
+        <label for="perfil-foto-arquivo">Foto/logo do celular</label>
+        <input id="perfil-foto-arquivo" type="file" accept="image/*">
+        <img id="perfil-foto-previa" class="previa-imagem previa-perfil oculto" alt="Prévia da foto/logo do perfil">
+        <p class="ajuda">Escolha uma imagem da galeria. Ela é enviada quando você tocar em “Salvar perfil”.</p>
+        <label for="perfil-foto">Ou cole a URL da imagem (opcional)</label>
         <input id="perfil-foto" type="url" placeholder="https://…">
         <label for="perfil-instagram">Instagram (só o @, sem o @)</label>
         <input id="perfil-instagram" type="text" placeholder="garimpodamanda">
@@ -61,7 +65,11 @@
         <input id="link-url-mercado-livre" type="url" placeholder="https://…">
         <label for="link-url-amazon">Link da Amazon</label>
         <input id="link-url-amazon" type="url" placeholder="https://…">
-        <label for="link-imagem">Imagem (URL da foto do produto)</label>
+        <label for="link-imagem-arquivo">Foto do produto do celular</label>
+        <input id="link-imagem-arquivo" type="file" accept="image/*">
+        <img id="link-imagem-previa" class="previa-imagem oculto" alt="Prévia da foto do produto">
+        <p class="ajuda">Escolha uma imagem da galeria. Ela é enviada quando você tocar em “Salvar link”.</p>
+        <label for="link-imagem">Ou cole a URL da foto do produto (opcional)</label>
         <input id="link-imagem" type="url" placeholder="https://…">
         <div class="checkbox-linha">
           <input id="link-ativo" type="checkbox" checked>

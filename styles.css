@@ -232,6 +232,24 @@ input:focus, textarea:focus, select:focus {
 
 textarea { resize: vertical; min-height: 64px; }
 
+input[type="file"] {
+  padding: 10px 12px;
+  background: var(--rosa-claro);
+}
+
+.previa-imagem {
+  display: block;
+  width: 132px;
+  height: 132px;
+  object-fit: cover;
+  border: 2px solid var(--amarelo);
+  border-radius: 16px;
+  background: var(--rosa-claro);
+  margin-top: 12px;
+}
+
+.previa-perfil { border-radius: 50%; }
+
 .checkbox-linha {
   display: flex;
   align-items: center;

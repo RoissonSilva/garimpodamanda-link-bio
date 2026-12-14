@@ -24,6 +24,102 @@
     return;
   }
 
+  // ---------- Upload de imagens ----------
+  var BUCKET_IMAGENS = "product-images";
+  var previasTemporarias = {};
+
+  function mostrarPrevia(idPrevia, origem) {
+    var previa = document.getElementById(idPrevia);
+    if (previasTemporarias[idPrevia]) {
+      URL.revokeObjectURL(previasTemporarias[idPrevia]);
+      delete previasTemporarias[idPrevia];
+    }
+    if (!origem) {
+      previa.removeAttribute("src");
+      previa.classList.add("oculto");
+      return;
+    }
+    if (typeof origem !== "string") {
+      origem = URL.createObjectURL(origem);
+      previasTemporarias[idPrevia] = origem;
+    }
+    previa.src = origem;
+    previa.classList.remove("oculto");
+  }
+
+  function configurarPrevia(idArquivo, idUrl, idPrevia) {
+    var arquivo = document.getElementById(idArquivo);
+    var url = document.getElementById(idUrl);
+    arquivo.addEventListener("change", function () {
+      mostrarPrevia(idPrevia, arquivo.files[0] || url.value.trim());
+    });
+    url.addEventListener("input", function () {
+      if (!arquivo.files[0]) mostrarPrevia(idPrevia, url.value.trim());
+    });
+  }
+
+  configurarPrevia("perfil-foto-arquivo", "perfil-foto", "perfil-foto-previa");
+  configurarPrevia("link-imagem-arquivo", "link-imagem", "link-imagem-previa");
+
+  function extensaoArquivo(arquivo) {
+    var nome = arquivo.name || "";
+    var extensao = nome.indexOf(".") >= 0 ? nome.split(".").pop().toLowerCase() : "";
+    extensao = extensao.replace(/[^a-z0-9]/g, "");
+    if (extensao) return extensao;
+    var porTipo = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/gif": "gif",
+      "image/avif": "avif",
+      "image/heic": "heic",
+      "image/heif": "heif"
+    };
+    return porTipo[arquivo.type] || "jpg";
+  }
+
+  function enviarImagem(arquivo, pasta) {
+    if (!arquivo.type || arquivo.type.indexOf("image/") !== 0) {
+      return Promise.reject(new Error("Escolha um arquivo de imagem válido."));
+    }
+    if (arquivo.size > 10 * 1024 * 1024) {
+      return Promise.reject(new Error("A imagem é muito grande. Escolha uma imagem de até 10 MB."));
+    }
+
+    var nomeUnico =
+      pasta + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 10) +
+      "." + extensaoArquivo(arquivo);
+
+    return db.storage
+      .from(BUCKET_IMAGENS)
+      .upload(nomeUnico, arquivo, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: arquivo.type
+      })
+      .then(function (res) {
+        if (res.error) {
+          var detalhe = res.error.message || "";
+          if (/bucket.*not found|not found.*bucket/i.test(detalhe)) {
+            throw new Error(
+              "O espaço de imagens ainda não foi criado no Supabase. Rode o arquivo migration-storage-imagens.sql no SQL Editor e tente de novo."
+            );
+          }
+          throw new Error("Não consegui enviar a imagem. Confira a internet e tente de novo. (" + detalhe + ")");
+        }
+        var publica = db.storage.from(BUCKET_IMAGENS).getPublicUrl(nomeUnico);
+        if (!publica.data || !publica.data.publicUrl) {
+          throw new Error("A imagem foi enviada, mas não consegui pegar o endereço dela. Tente salvar de novo.");
+        }
+        return publica.data.publicUrl;
+      });
+  }
+
+  function definirBotaoOcupado(botao, ocupado, textoOcupado, textoNormal) {
+    botao.disabled = ocupado;
+    botao.textContent = ocupado ? textoOcupado : textoNormal;
+  }
+
   // ---------- Login / sessão ----------
   function mostrarPainel() {
     telaLogin.classList.add("oculto");
@@ -79,12 +175,15 @@
         document.getElementById("perfil-nome").value = res.data.name || "";
         document.getElementById("perfil-bio").value = res.data.bio || "";
         document.getElementById("perfil-foto").value = res.data.avatar_url || "";
+        mostrarPrevia("perfil-foto-previa", res.data.avatar_url || "");
         document.getElementById("perfil-instagram").value = res.data.instagram || "";
         document.getElementById("perfil-tiktok").value = res.data.tiktok || "";
       });
   }
 
   document.getElementById("btn-salvar-perfil").addEventListener("click", function () {
+    var botao = this;
+    var arquivo = document.getElementById("perfil-foto-arquivo").files[0];
     var dados = {
       id: 1,
       name: document.getElementById("perfil-nome").value.trim(),
@@ -98,14 +197,30 @@
       mensagem("perfil-mensagem", "O nome não pode ficar vazio.", "erro");
       return;
     }
-    db.from("profile")
-      .upsert(dados)
+
+    definirBotaoOcupado(botao, true, arquivo ? "Enviando foto…" : "Salvando…", "Salvar perfil");
+    var promessaFoto = arquivo
+      ? enviarImagem(arquivo, "perfil").then(function (urlPublica) {
+          dados.avatar_url = urlPublica;
+          document.getElementById("perfil-foto").value = urlPublica;
+        })
+      : Promise.resolve();
+
+    promessaFoto
+      .then(function () {
+        return db.from("profile").upsert(dados);
+      })
       .then(function (res) {
-        if (res.error) {
-          mensagem("perfil-mensagem", "Erro ao salvar: " + res.error.message, "erro");
-          return;
-        }
+        if (res.error) throw new Error("Erro ao salvar o perfil: " + res.error.message);
+        document.getElementById("perfil-foto-arquivo").value = "";
+        mostrarPrevia("perfil-foto-previa", dados.avatar_url);
         mensagem("perfil-mensagem", "Perfil salvo! ✅", "ok");
+      })
+      .catch(function (erro) {
+        mensagem("perfil-mensagem", erro.message || "Não consegui salvar o perfil. Tente de novo.", "erro");
+      })
+      .then(function () {
+        definirBotaoOcupado(botao, false, "", "Salvar perfil");
       });
   });
 
@@ -118,6 +233,8 @@
     document.getElementById("link-url-mercado-livre").value = "";
     document.getElementById("link-url-amazon").value = "";
     document.getElementById("link-imagem").value = "";
+    document.getElementById("link-imagem-arquivo").value = "";
+    mostrarPrevia("link-imagem-previa", "");
     document.getElementById("link-ativo").checked = true;
     document.getElementById("form-link-titulo").textContent = "Novo link/produto";
     document.getElementById("btn-cancelar-edicao").classList.add("oculto");
@@ -126,7 +243,9 @@
   document.getElementById("btn-cancelar-edicao").addEventListener("click", limparFormularioLink);
 
   document.getElementById("btn-salvar-link").addEventListener("click", function () {
+    var botao = this;
     var id = document.getElementById("link-id").value;
+    var arquivo = document.getElementById("link-imagem-arquivo").files[0];
     var urlTiktok = document.getElementById("link-url-tiktok").value.trim();
     var urlShopee = document.getElementById("link-url-shopee").value.trim();
     var urlMercadoLivre = document.getElementById("link-url-mercado-livre").value.trim();
@@ -149,26 +268,35 @@
       return;
     }
 
-    var promessa;
-    if (id) {
-      promessa = db.from("links").update(dados).eq("id", id);
-    } else {
-      var maiorOrdem = linksCache.reduce(function (max, l) {
-        return Math.max(max, l.sort_order || 0);
-      }, 0);
-      dados.sort_order = maiorOrdem + 1;
-      promessa = db.from("links").insert(dados);
-    }
+    definirBotaoOcupado(botao, true, arquivo ? "Enviando foto…" : "Salvando…", "Salvar link");
+    var promessaFoto = arquivo
+      ? enviarImagem(arquivo, "produtos").then(function (urlPublica) {
+          dados.image_url = urlPublica;
+          document.getElementById("link-imagem").value = urlPublica;
+        })
+      : Promise.resolve();
 
-    promessa.then(function (res) {
-      if (res.error) {
-        mensagem("link-mensagem", "Erro ao salvar: " + res.error.message, "erro");
-        return;
-      }
-      mensagem("link-mensagem", id ? "Link atualizado! ✅" : "Link adicionado! ✅", "ok");
-      limparFormularioLink();
-      carregarLinks();
-    });
+    promessaFoto
+      .then(function () {
+        if (id) return db.from("links").update(dados).eq("id", id);
+        var maiorOrdem = linksCache.reduce(function (max, l) {
+          return Math.max(max, l.sort_order || 0);
+        }, 0);
+        dados.sort_order = maiorOrdem + 1;
+        return db.from("links").insert(dados);
+      })
+      .then(function (res) {
+        if (res.error) throw new Error("Erro ao salvar: " + res.error.message);
+        mensagem("link-mensagem", id ? "Link atualizado! ✅" : "Link adicionado! ✅", "ok");
+        limparFormularioLink();
+        carregarLinks();
+      })
+      .catch(function (erro) {
+        mensagem("link-mensagem", erro.message || "Não consegui salvar. Tente de novo.", "erro");
+      })
+      .then(function () {
+        definirBotaoOcupado(botao, false, "", "Salvar link");
+      });
   });
 
   function editarLink(link) {
@@ -185,6 +313,8 @@
     document.getElementById("link-url-amazon").value =
       link.url_amazon || (link.store === "amazon" ? legado : "");
     document.getElementById("link-imagem").value = link.image_url || "";
+    document.getElementById("link-imagem-arquivo").value = "";
+    mostrarPrevia("link-imagem-previa", link.image_url || "");
     document.getElementById("link-ativo").checked = !!link.active;
     document.getElementById("form-link-titulo").textContent = "Editar link/produto";
     document.getElementById("btn-cancelar-edicao").classList.remove("oculto");

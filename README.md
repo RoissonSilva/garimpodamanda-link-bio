@@ -28,7 +28,9 @@ ADM para você alterar tudo sozinho, sem mexer em código depois de pronto.
 4. Clique em **Run**. Tem que aparecer "Success".
 
 Isso cria as tabelas do perfil e dos links, a segurança (visitante só lê,
-só você logado altera), a contagem de cliques e já deixa os 3 produtos
+só você logado altera), a contagem de cliques, o espaço de imagens
+(bucket público `product-images`, para enviar foto do produto e do
+perfil direto do celular pelo painel) e já deixa os 3 produtos
 atuais cadastrados (copo térmico, triturador e descascador de uvas),
 com os links vazios para você preencher depois no painel.
 
@@ -76,8 +78,14 @@ Toda vez que o código mudar no GitHub, a Vercel publica sozinha.
 ## Passo 6 — Usar o painel ADM
 
 1. Abra `seusite.vercel.app/admin` e entre com o e-mail e senha do Passo 3.
-2. Em **Perfil**, ajuste nome, bio, foto/logo (URL da imagem) e os @.
-3. Em **Novo link/produto**, cadastre o título e a foto do produto e cole
+2. Em **Perfil**, ajuste nome, bio e os @. A foto/logo você escolhe
+   direto da galeria do celular em **Foto/logo do celular** (aparece a
+   prévia na hora; o envio acontece ao tocar em **Salvar perfil**).
+   Se preferir, também pode colar a URL de uma imagem no campo opcional.
+3. Em **Novo link/produto**, cadastre o título, escolha a **foto do
+   produto direto da galeria do celular** (com prévia; o envio acontece
+   ao tocar em **Salvar link** — ou cole a URL da foto no campo
+   opcional) e cole
    o link de afiliado de **cada loja que você tiver**: TikTok Shop,
    Shopee, Mercado Livre e Amazon. Pode deixar vazio o que não tiver —
    na página pública só aparece botão para a loja com link preenchido
@@ -92,8 +100,11 @@ Preencha os links reais de afiliado dos 3 produtos iniciais, loja por loja.
 > dos links por loja, rode o arquivo **`migration-links-lojas.sql`** no
 > SQL Editor (SQL Editor → New query → cole tudo → Run) para adicionar
 > as colunas `url_tiktok`, `url_shopee`, `url_mercado_livre` e
-> `url_amazon`. Quem cria o banco do zero com o `supabase-schema.sql`
-> não precisa da migration.
+> `url_amazon`. E para liberar o envio de foto do celular pelo painel,
+> rode também o **`migration-storage-imagens.sql`** (cria o bucket
+> público `product-images`: visitante só vê as imagens, só você logado
+> envia/altera/apaga). Quem cria o banco do zero com o
+> `supabase-schema.sql` não precisa das migrations.
 
 ---
 
@@ -108,4 +119,5 @@ Preencha os links reais de afiliado dos 3 produtos iniciais, loja por loja.
 | `supabase-client.js` | Conexão com o Supabase |
 | `supabase-schema.sql` | Tabelas, segurança e dados iniciais |
 | `migration-links-lojas.sql` | Só para banco já criado: adiciona as colunas de link por loja |
+| `migration-storage-imagens.sql` | Só para banco já criado: cria o bucket de imagens do upload pelo painel |
 | `vercel.json` | Configuração da Vercel |
