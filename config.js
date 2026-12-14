@@ -1,14 +1,5 @@
-// ============================================================
-// CONFIGURAÇÃO DO SUPABASE — COLE SUAS CHAVES AQUI
-// ============================================================
-// 1) SUPABASE_URL: no painel do Supabase, vá em
-//    Project Settings > API > Project URL
-//    Exemplo: "https://abcdefghijk.supabase.co"
-//
-// 2) SUPABASE_ANON_KEY: no mesmo lugar, copie a chave
-//    "anon public" (é a chave pública, pode ficar no site).
-//    NUNCA cole aqui a chave "service_role".
-// ============================================================
-
-window.SUPABASE_URL = "COLE_AQUI_A_URL_DO_SEU_PROJETO_SUPABASE";
-window.SUPABASE_ANON_KEY = "COLE_AQUI_A_CHAVE_ANON_PUBLIC";
+// Configuração pública do Supabase do Garimpo da Manda.
+// A publishable key é pública e protegida pelas regras RLS do banco.
+// NUNCA coloque aqui a secret key.
+window.SUPABASE_URL = "https://jcehyqpiiwadqiueezxu.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_OkA-HA-JDgx7o1QzIRXvUg_vNvdq-zF";
