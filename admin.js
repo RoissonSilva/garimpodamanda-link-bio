@@ -113,9 +113,11 @@
   function limparFormularioLink() {
     document.getElementById("link-id").value = "";
     document.getElementById("link-titulo").value = "";
-    document.getElementById("link-url").value = "";
+    document.getElementById("link-url-tiktok").value = "";
+    document.getElementById("link-url-shopee").value = "";
+    document.getElementById("link-url-mercado-livre").value = "";
+    document.getElementById("link-url-amazon").value = "";
     document.getElementById("link-imagem").value = "";
-    document.getElementById("link-loja").value = "tiktok_shop";
     document.getElementById("link-ativo").checked = true;
     document.getElementById("form-link-titulo").textContent = "Novo link/produto";
     document.getElementById("btn-cancelar-edicao").classList.add("oculto");
@@ -125,11 +127,20 @@
 
   document.getElementById("btn-salvar-link").addEventListener("click", function () {
     var id = document.getElementById("link-id").value;
+    var urlTiktok = document.getElementById("link-url-tiktok").value.trim();
+    var urlShopee = document.getElementById("link-url-shopee").value.trim();
+    var urlMercadoLivre = document.getElementById("link-url-mercado-livre").value.trim();
+    var urlAmazon = document.getElementById("link-url-amazon").value.trim();
     var dados = {
       title: document.getElementById("link-titulo").value.trim(),
-      url: document.getElementById("link-url").value.trim() || "#",
+      url_tiktok: urlTiktok,
+      url_shopee: urlShopee,
+      url_mercado_livre: urlMercadoLivre,
+      url_amazon: urlAmazon,
+      // Colunas antigas mantidas por compatibilidade:
+      url: urlTiktok || urlShopee || urlMercadoLivre || urlAmazon || "#",
+      store: urlTiktok ? "tiktok_shop" : urlShopee ? "shopee" : urlMercadoLivre ? "mercado_livre" : "outro",
       image_url: document.getElementById("link-imagem").value.trim(),
-      store: document.getElementById("link-loja").value,
       active: document.getElementById("link-ativo").checked,
       updated_at: new Date().toISOString()
     };
@@ -163,9 +174,17 @@
   function editarLink(link) {
     document.getElementById("link-id").value = link.id;
     document.getElementById("link-titulo").value = link.title || "";
-    document.getElementById("link-url").value = link.url || "";
+    // Produto antigo (só coluna url): mostra o link no campo da loja dele.
+    var legado = link.url && link.url !== "#" ? link.url : "";
+    document.getElementById("link-url-tiktok").value =
+      link.url_tiktok || (link.store === "tiktok_shop" ? legado : "");
+    document.getElementById("link-url-shopee").value =
+      link.url_shopee || (link.store === "shopee" ? legado : "");
+    document.getElementById("link-url-mercado-livre").value =
+      link.url_mercado_livre || (link.store === "mercado_livre" ? legado : "");
+    document.getElementById("link-url-amazon").value =
+      link.url_amazon || (link.store === "amazon" ? legado : "");
     document.getElementById("link-imagem").value = link.image_url || "";
-    document.getElementById("link-loja").value = link.store || "outro";
     document.getElementById("link-ativo").checked = !!link.active;
     document.getElementById("form-link-titulo").textContent = "Editar link/produto";
     document.getElementById("btn-cancelar-edicao").classList.remove("oculto");
@@ -251,8 +270,16 @@
 
       var meta = document.createElement("div");
       meta.className = "link-item-meta";
+      var lojasComLink = [];
+      if (link.url_tiktok) lojasComLink.push("TikTok Shop");
+      if (link.url_shopee) lojasComLink.push("Shopee");
+      if (link.url_mercado_livre) lojasComLink.push("Mercado Livre");
+      if (link.url_amazon) lojasComLink.push("Amazon");
+      if (!lojasComLink.length && link.url && link.url !== "#") {
+        lojasComLink.push(window.LOJAS[link.store] || window.LOJAS.outro);
+      }
       meta.textContent =
-        (window.LOJAS[link.store] || window.LOJAS.outro) +
+        (lojasComLink.length ? lojasComLink.join(" · ") : "Sem link ainda") +
         (link.active ? "" : " · inativo");
       info.appendChild(meta);
       topo.appendChild(info);

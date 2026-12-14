@@ -19,10 +19,14 @@ create table if not exists public.profile (
 create table if not exists public.links (
   id uuid primary key default gen_random_uuid(),
   title text not null,
-  url text not null default '#',
+  url text not null default '#', -- coluna antiga, mantida por compatibilidade
+  url_tiktok text not null default '',
+  url_shopee text not null default '',
+  url_mercado_livre text not null default '',
+  url_amazon text not null default '',
   image_url text default '',
   store text not null default 'outro'
-    check (store in ('tiktok_shop', 'mercado_livre', 'shopee', 'outro')),
+    check (store in ('tiktok_shop', 'mercado_livre', 'shopee', 'amazon', 'outro')),
   active boolean not null default true,
   sort_order integer not null default 0,
   clicks integer not null default 0,
@@ -31,6 +35,12 @@ create table if not exists public.links (
 );
 
 create index if not exists links_sort_idx on public.links (sort_order, created_at);
+
+-- Para quem já tinha criado a tabela antes dos links por loja:
+alter table public.links add column if not exists url_tiktok text not null default '';
+alter table public.links add column if not exists url_shopee text not null default '';
+alter table public.links add column if not exists url_mercado_livre text not null default '';
+alter table public.links add column if not exists url_amazon text not null default '';
 
 -- ---------- Segurança (RLS) ----------
 alter table public.profile enable row level security;
@@ -91,7 +101,8 @@ values (
 )
 on conflict (id) do nothing;
 
--- Produtos atuais. Troque as URLs '#' pelos links reais no painel ADM.
+-- Produtos atuais. Cole os links de cada loja (TikTok Shop, Shopee,
+-- Mercado Livre e Amazon) no painel ADM; pode preencher só as que tiver.
 insert into public.links (title, url, image_url, store, active, sort_order)
 select * from (values
   ('Copo térmico 1200ml com canudo', '#', '', 'tiktok_shop', true, 1),

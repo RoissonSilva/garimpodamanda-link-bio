@@ -19,6 +19,7 @@
     tiktok_shop: "TikTok Shop",
     mercado_livre: "Mercado Livre",
     shopee: "Shopee",
+    amazon: "Amazon",
     outro: "Achadinho"
   };
 })();

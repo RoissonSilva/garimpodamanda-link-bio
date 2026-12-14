@@ -61,6 +61,33 @@
     }
   }
 
+  function botoesDoProduto(link) {
+    // Um botão por loja que tiver link preenchido.
+    var lojas = [
+      { campo: "url_tiktok", rotulo: "Comprar no TikTok Shop", classe: "btn-loja-tiktok" },
+      { campo: "url_shopee", rotulo: "Comprar na Shopee", classe: "btn-loja-shopee" },
+      { campo: "url_mercado_livre", rotulo: "Comprar no Mercado Livre", classe: "btn-loja-mercado-livre" },
+      { campo: "url_amazon", rotulo: "Comprar na Amazon", classe: "btn-loja-amazon" }
+    ];
+    var botoes = [];
+    lojas.forEach(function (loja) {
+      var url = (link[loja.campo] || "").trim();
+      if (url && url !== "#") botoes.push({ url: url, rotulo: loja.rotulo, classe: loja.classe });
+    });
+    // Produto antigo, só com a coluna url: vira botão da loja dele.
+    if (!botoes.length && link.url && link.url !== "#") {
+      var porLoja = {
+        tiktok_shop: lojas[0],
+        shopee: lojas[1],
+        mercado_livre: lojas[2],
+        amazon: lojas[3]
+      };
+      var lojaAntiga = porLoja[link.store] || lojas[0];
+      botoes.push({ url: link.url, rotulo: lojaAntiga.rotulo, classe: lojaAntiga.classe });
+    }
+    return botoes;
+  }
+
   function renderLinks(links) {
     elLinks.innerHTML = "";
     if (!links.length) {
@@ -69,11 +96,11 @@
     }
 
     links.forEach(function (link) {
-      var card = document.createElement("a");
+      var card = document.createElement("div");
       card.className = "link-card";
-      card.href = link.url || "#";
-      card.target = "_blank";
-      card.rel = "noopener sponsored";
+
+      var topo = document.createElement("div");
+      topo.className = "link-card-topo";
 
       if (link.image_url) {
         var img = document.createElement("img");
@@ -86,12 +113,12 @@
           fb.textContent = "🛍️";
           img.replaceWith(fb);
         };
-        card.appendChild(img);
+        topo.appendChild(img);
       } else {
         var fb2 = document.createElement("div");
         fb2.className = "link-thumb-fallback";
         fb2.textContent = "🛍️";
-        card.appendChild(fb2);
+        topo.appendChild(fb2);
       }
 
       var info = document.createElement("div");
@@ -101,24 +128,37 @@
       titulo.className = "link-title";
       titulo.textContent = link.title;
       info.appendChild(titulo);
+      topo.appendChild(info);
+      card.appendChild(topo);
 
-      var badge = document.createElement("span");
-      badge.className = "store-badge";
-      badge.textContent = window.LOJAS[link.store] || window.LOJAS.outro;
-      info.appendChild(badge);
+      var botoes = botoesDoProduto(link);
+      var areaBotoes = document.createElement("div");
+      areaBotoes.className = "link-botoes";
 
-      card.appendChild(info);
+      if (!botoes.length) {
+        var desativado = document.createElement("button");
+        desativado.type = "button";
+        desativado.className = "btn-loja btn-loja-desativado";
+        desativado.textContent = "Link em breve";
+        desativado.disabled = true;
+        areaBotoes.appendChild(desativado);
+      } else {
+        botoes.forEach(function (botao) {
+          var a = document.createElement("a");
+          a.className = "btn-loja " + botao.classe;
+          a.href = botao.url;
+          a.target = "_blank";
+          a.rel = "noopener sponsored";
+          a.textContent = botao.rotulo;
+          a.addEventListener("click", function () {
+            // Conta o clique sem travar a abertura do link.
+            db.rpc("increment_click", { link_id: link.id }).then(function () {});
+          });
+          areaBotoes.appendChild(a);
+        });
+      }
 
-      var cta = document.createElement("span");
-      cta.className = "link-cta";
-      cta.textContent = "Ver oferta";
-      card.appendChild(cta);
-
-      card.addEventListener("click", function () {
-        // Conta o clique sem travar a abertura do link.
-        db.rpc("increment_click", { link_id: link.id }).then(function () {});
-      });
-
+      card.appendChild(areaBotoes);
       elLinks.appendChild(card);
     });
   }

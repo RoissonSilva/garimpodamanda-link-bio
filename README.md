@@ -30,7 +30,7 @@ ADM para você alterar tudo sozinho, sem mexer em código depois de pronto.
 Isso cria as tabelas do perfil e dos links, a segurança (visitante só lê,
 só você logado altera), a contagem de cliques e já deixa os 3 produtos
 atuais cadastrados (copo térmico, triturador e descascador de uvas),
-com os links como `#` para você trocar depois no painel.
+com os links vazios para você preencher depois no painel.
 
 ## Passo 3 — Criar seu usuário do painel ADM
 
@@ -77,12 +77,23 @@ Toda vez que o código mudar no GitHub, a Vercel publica sozinha.
 
 1. Abra `seusite.vercel.app/admin` e entre com o e-mail e senha do Passo 3.
 2. Em **Perfil**, ajuste nome, bio, foto/logo (URL da imagem) e os @.
-3. Em **Novo link/produto**, cadastre título, link de afiliado, foto do
-   produto e a loja. Salve.
+3. Em **Novo link/produto**, cadastre o título e a foto do produto e cole
+   o link de afiliado de **cada loja que você tiver**: TikTok Shop,
+   Shopee, Mercado Livre e Amazon. Pode deixar vazio o que não tiver —
+   na página pública só aparece botão para a loja com link preenchido
+   (ex.: "Comprar na Shopee"). Se nenhum link estiver preenchido, o
+   produto mostra "Link em breve". Salve.
 4. Na lista **Meus links** você pode editar, excluir, subir/descer a ordem,
    ativar/desativar e ver quantos cliques cada produto recebeu.
 
-Troque os links `#` dos 3 produtos iniciais pelos links reais de afiliado.
+Preencha os links reais de afiliado dos 3 produtos iniciais, loja por loja.
+
+> **Já tinha criado o banco antes?** Se o seu Supabase já existia antes
+> dos links por loja, rode o arquivo **`migration-links-lojas.sql`** no
+> SQL Editor (SQL Editor → New query → cole tudo → Run) para adicionar
+> as colunas `url_tiktok`, `url_shopee`, `url_mercado_livre` e
+> `url_amazon`. Quem cria o banco do zero com o `supabase-schema.sql`
+> não precisa da migration.
 
 ---
 
@@ -96,4 +107,5 @@ Troque os links `#` dos 3 produtos iniciais pelos links reais de afiliado.
 | `config.js` | Suas chaves do Supabase |
 | `supabase-client.js` | Conexão com o Supabase |
 | `supabase-schema.sql` | Tabelas, segurança e dados iniciais |
+| `migration-links-lojas.sql` | Só para banco já criado: adiciona as colunas de link por loja |
 | `vercel.json` | Configuração da Vercel |
