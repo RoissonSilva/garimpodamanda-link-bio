@@ -99,3 +99,9 @@ select * from (values
   ('Descascador elétrico de uvas e frutas', '#', '', 'tiktok_shop', true, 3)
 ) as seed(title, url, image_url, store, active, sort_order)
 where not exists (select 1 from public.links);
+
+-- Permissões de acesso via API (RLS continua valendo por cima)
+grant select on public.profile to anon, authenticated;
+grant select, insert, update, delete on public.profile to authenticated;
+grant select on public.links to anon, authenticated;
+grant select, insert, update, delete on public.links to authenticated;
