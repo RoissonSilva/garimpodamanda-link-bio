@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel ADM — Garimpo da Manda</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <!-- Tela de login -->
+    <section id="tela-login">
+      <h1 style="margin-bottom:6px">Painel ADM</h1>
+      <p class="bio" style="margin-bottom:22px">Garimpo da Manda — link da bio</p>
+      <div class="card">
+        <h2>Entrar</h2>
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" autocomplete="username" placeholder="seu@email.com">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+        <button id="btn-login" class="btn-primario" type="button">Entrar</button>
+        <div id="login-mensagem" class="mensagem"></div>
+      </div>
+    </section>
+
+    <!-- Painel -->
+    <section id="tela-painel" class="oculto">
+      <div class="adm-topo">
+        <h1>Painel ADM</h1>
+        <button id="btn-sair" class="btn-sair" type="button">Sair</button>
+      </div>
+
+      <div class="card">
+        <h2>Perfil</h2>
+        <label for="perfil-nome">Nome</label>
+        <input id="perfil-nome" type="text" placeholder="Garimpo da Manda">
+        <label for="perfil-bio">Bio</label>
+        <textarea id="perfil-bio" placeholder="🛒 Achadinhos úteis pra casa e cozinha"></textarea>
+        <label for="perfil-foto">Foto/logo (URL da imagem)</label>
+        <input id="perfil-foto" type="url" placeholder="https://…">
+        <label for="perfil-instagram">Instagram (só o @, sem o @)</label>
+        <input id="perfil-instagram" type="text" placeholder="garimpodamanda">
+        <label for="perfil-tiktok">TikTok (só o @, sem o @)</label>
+        <input id="perfil-tiktok" type="text" placeholder="garimpodamanda">
+        <button id="btn-salvar-perfil" class="btn-primario" type="button">Salvar perfil</button>
+        <div id="perfil-mensagem" class="mensagem"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="form-link-titulo">Novo link/produto</h2>
+        <input id="link-id" type="hidden">
+        <label for="link-titulo">Título</label>
+        <input id="link-titulo" type="text" placeholder="Ex.: Copo térmico 1200ml com canudo">
+        <label for="link-url">URL do produto (link de afiliado)</label>
+        <input id="link-url" type="url" placeholder="https://…">
+        <label for="link-imagem">Imagem (URL da foto do produto)</label>
+        <input id="link-imagem" type="url" placeholder="https://…">
+        <label for="link-loja">Loja</label>
+        <select id="link-loja">
+          <option value="tiktok_shop">TikTok Shop</option>
+          <option value="mercado_livre">Mercado Livre</option>
+          <option value="shopee">Shopee</option>
+          <option value="outro">Outro</option>
+        </select>
+        <div class="checkbox-linha">
+          <input id="link-ativo" type="checkbox" checked>
+          <span>Ativo (aparece na página)</span>
+        </div>
+        <button id="btn-salvar-link" class="btn-primario" type="button">Salvar link</button>
+        <button id="btn-cancelar-edicao" class="btn-secundario oculto" type="button">Cancelar edição</button>
+        <div id="link-mensagem" class="mensagem"></div>
+      </div>
+
+      <div class="card">
+        <h2>Meus links</h2>
+        <div id="lista-links">
+          <p class="estado">Carregando…</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

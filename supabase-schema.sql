@@ -1,0 +1,101 @@
+-- ============================================================
+-- Garimpo da Manda — Link da Bio
+-- Rode este arquivo inteiro no Supabase:
+--   Painel do Supabase > SQL Editor > New query > cole tudo > Run
+-- ============================================================
+
+-- ---------- Tabela do perfil (uma linha só) ----------
+create table if not exists public.profile (
+  id integer primary key default 1 check (id = 1),
+  name text not null default 'Garimpo da Manda',
+  bio text not null default '🛒 Achadinhos úteis pra casa e cozinha',
+  avatar_url text default '',
+  instagram text default 'garimpodamanda',
+  tiktok text default 'garimpodamanda',
+  updated_at timestamptz not null default now()
+);
+
+-- ---------- Tabela de links/produtos ----------
+create table if not exists public.links (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  url text not null default '#',
+  image_url text default '',
+  store text not null default 'outro'
+    check (store in ('tiktok_shop', 'mercado_livre', 'shopee', 'outro')),
+  active boolean not null default true,
+  sort_order integer not null default 0,
+  clicks integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists links_sort_idx on public.links (sort_order, created_at);
+
+-- ---------- Segurança (RLS) ----------
+alter table public.profile enable row level security;
+alter table public.links enable row level security;
+
+-- Leitura pública (qualquer visitante vê a página)
+drop policy if exists "profile leitura publica" on public.profile;
+create policy "profile leitura publica"
+  on public.profile for select
+  using (true);
+
+drop policy if exists "links leitura publica" on public.links;
+create policy "links leitura publica"
+  on public.links for select
+  using (true);
+
+-- Escrita só para usuário logado (painel ADM)
+drop policy if exists "profile escrita adm" on public.profile;
+create policy "profile escrita adm"
+  on public.profile for all
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "links escrita adm" on public.links;
+create policy "links escrita adm"
+  on public.links for all
+  to authenticated
+  using (true)
+  with check (true);
+
+-- ---------- Contagem de cliques ----------
+-- Visitante não pode editar a tabela, então o clique passa por
+-- esta função, que só soma +1 no contador do link clicado.
+create or replace function public.increment_click(link_id uuid)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  update public.links
+     set clicks = clicks + 1
+   where id = link_id and active = true;
+$$;
+
+revoke all on function public.increment_click(uuid) from public;
+grant execute on function public.increment_click(uuid) to anon, authenticated;
+
+-- ---------- Dados iniciais ----------
+insert into public.profile (id, name, bio, avatar_url, instagram, tiktok)
+values (
+  1,
+  'Garimpo da Manda',
+  '🛒 Achadinhos úteis pra casa e cozinha',
+  '',
+  'garimpodamanda',
+  'garimpodamanda'
+)
+on conflict (id) do nothing;
+
+-- Produtos atuais. Troque as URLs '#' pelos links reais no painel ADM.
+insert into public.links (title, url, image_url, store, active, sort_order)
+select * from (values
+  ('Copo térmico 1200ml com canudo', '#', '', 'tiktok_shop', true, 1),
+  ('Triturador de alimentos manual 500ml', '#', '', 'tiktok_shop', true, 2),
+  ('Descascador elétrico de uvas e frutas', '#', '', 'tiktok_shop', true, 3)
+) as seed(title, url, image_url, store, active, sort_order)
+where not exists (select 1 from public.links);
